@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>Notifications</h1>
+  {% if unread %}<button class="btn ghost" data-api="/api/notifications/read" data-method="POST">Mark all as read</button>{% endif %}
+</div>
+{% for item in items %}
+  <article class="card note {{ '' if item.is_read else 'unread' }}">
+    <p>{% if not item.is_read %}<span class="badge open">New</span> {% endif %}{{ item.message }}</p>
+    <p class="muted">{{ item.created_at|day }}</p>
+  </article>
+{% else %}
+  <p class="empty">No notifications yet.</p>
+{% endfor %}
+{% endblock %}

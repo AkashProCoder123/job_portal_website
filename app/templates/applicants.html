@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}Applicants{% endblock %}
+{% block content %}
+<h1>Applicants for {{ job.title }}</h1>
+<p><a href="/dashboard">← My posted jobs</a></p>
+{% set labels = {"shortlisted": "Shortlist", "interview": "Move to interview", "hired": "Hire", "rejected": "Reject"} %}
+{% for application, moves in rows %}
+<article class="card applicant" id="application-{{ application.id }}">
+  <div class="heading">
+    <h2>{{ application.seeker.name }}</h2>
+    {{ badge(application.status) }}
+  </div>
+  {% set profile = application.seeker.profile %}
+  <p class="muted">{{ application.seeker.email }} · Applied {{ application.applied_at|day }}</p>
+  {% if profile and profile.headline %}<p><strong>{{ profile.headline }}</strong></p>{% endif %}
+  {% if profile and profile.skills %}<p>Skills: {{ profile.skills }}</p>{% endif %}
+  {% if profile and profile.experience %}<details><summary>Experience</summary><p class="pre">{{ profile.experience }}</p></details>{% endif %}
+  {% if application.cover_letter %}<details><summary>Cover letter</summary><p class="pre">{{ application.cover_letter }}</p></details>{% endif %}
+  <p><a href="/api/applications/{{ application.id }}/resume">Download resume</a></p>
+  {% for interview in application.interviews %}
+    <p class="notice">Interview: {{ interview.scheduled_at|moment }} · {{ interview.mode|mode }} · {{ interview.place_or_link }}</p>
+  {% endfor %}
+  <div class="actions">
+    {% for status in moves %}
+      <button class="btn small {{ 'danger' if status == 'rejected' else '' }}" data-api="/api/applications/{{ application.id }}/status" data-method="PATCH"
+              data-body='{"status":"{{ status }}"}' {% if status in ["rejected", "hired"] %}data-confirm="{{ labels[status] }} {{ application.seeker.name }}? This cannot be changed later."{% endif %}>{{ labels[status] }}</button>
+    {% endfor %}
+  </div>
+  {% if application.status in ["shortlisted", "interview"] %}
+  <details class="interview-form">
+    <summary>Schedule an interview</summary>
+    <form data-api="/api/applications/{{ application.id }}/interviews" data-method="POST" data-success="Interview scheduled." method="post">
+      <div class="two">
+        <label>Date and time <input type="datetime-local" name="scheduled_at" required></label>
+        <label>How
+          <select name="mode">{% for mode in modes %}<option value="{{ mode }}">{{ mode.label }}</option>{% endfor %}</select>
+        </label>
+      </div>
+      <label>Place, link or phone number <input name="place_or_link" required minlength="3" maxlength="255"></label>
+      <label>Note (optional) <textarea name="note" rows="3" maxlength="2000"></textarea></label>
+      <button class="btn" type="submit">Schedule</button>
+    </form>
+  </details>
+  {% endif %}
+</article>
+{% else %}
+  <p class="empty">No one has applied yet.</p>
+{% endfor %}
+{% endblock %}

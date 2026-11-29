@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<h1>My profile</h1>
+<div class="columns">
+  <section class="card">
+    <h2>Details</h2>
+    <form data-api="/api/profile" data-method="PUT" data-success="Profile saved." method="post">
+      <label>Headline <input name="headline" value="{{ profile.headline }}" maxlength="150" placeholder="e.g. Junior Python developer"></label>
+      <label>Location <input name="location" value="{{ profile.location }}" maxlength="100"></label>
+      <label>Skills (separate with commas) <input name="skills" value="{{ profile.skills }}" maxlength="1000" placeholder="Python, SQL, HTML"></label>
+      <label>Experience <textarea name="experience" rows="6" maxlength="5000">{{ profile.experience }}</textarea></label>
+      <button class="btn" type="submit">Save profile</button>
+    </form>
+  </section>
+  <aside class="card">
+    <h2>Resume</h2>
+    {% if profile.resume_path %}
+      <p>A resume is on file. <a href="/api/profile/resume">Download it</a></p>
+    {% else %}
+      <p>You have not uploaded a resume yet. You need one to apply.</p>
+    {% endif %}
+    <form data-api="/api/profile/resume" data-method="POST" data-upload data-success="Resume uploaded." method="post" enctype="multipart/form-data">
+      <label>PDF file, up to 2 MB <input name="resume" type="file" accept="application/pdf,.pdf" required></label>
+      <button class="btn" type="submit">{{ "Replace resume" if profile.resume_path else "Upload resume" }}</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

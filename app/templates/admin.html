@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}Admin panel{% endblock %}
+{% block content %}
+<h1>Admin panel</h1>
+<section class="stats">
+  {% for label, value in report.items() %}<div class="card stat"><strong>{{ value }}</strong><span>{{ label|capitalize }}</span></div>{% endfor %}
+</section>
+
+<h2>Hiring profiles</h2>
+<div class="card table"><table>
+  <thead><tr><th>Name</th><th>Location</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>
+  {% for company in companies %}
+    <tr><td>{{ company.name }}</td><td>{{ company.location }}</td><td>{{ badge(company.status) }}</td>
+      <td class="actions">
+        {% if company.status != "approved" %}<button class="btn small" data-api="/api/admin/companies/{{ company.id }}" data-method="PATCH" data-body='{"status":"approved"}'>Approve</button>{% endif %}
+        {% if company.status != "rejected" %}<button class="btn danger small" data-api="/api/admin/companies/{{ company.id }}" data-method="PATCH" data-body='{"status":"rejected"}' data-confirm="Reject this profile? Its jobs will disappear from search.">Reject</button>{% endif %}
+      </td></tr>
+  {% else %}<tr><td colspan="4">None yet.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+
+<h2>Users</h2>
+<div class="card table"><table>
+  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>
+  {% for person in users %}
+    <tr><td>{{ person.name }}</td><td>{{ person.email }}</td><td>{{ person.role|capitalize }}</td>
+      <td>{{ badge("active" if person.is_active else "blocked") }}</td>
+      <td>{% if person.role != "admin" %}
+        <button class="btn small {{ 'danger' if person.is_active else '' }}" data-api="/api/admin/users/{{ person.id }}" data-method="PATCH"
+          data-body='{"is_active": {{ "false" if person.is_active else "true" }}}' {% if person.is_active %}data-confirm="Block this user? Their jobs will disappear from search."{% endif %}>{{ "Block" if person.is_active else "Unblock" }}</button>
+      {% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+<h2>Job posts</h2>
+<div class="card table"><table>
+  <thead><tr><th>Title</th><th>Posted by</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>
+  {% for job in jobs %}
+    <tr><td><a href="/jobs/{{ job.id }}">{{ job.title }}</a></td><td>{{ job.company.name }}</td>
+      <td>{{ badge("removed" if job.is_hidden else job.status) }}</td>
+      <td>{% if not job.is_hidden %}<button class="btn danger small" data-api="/api/admin/jobs/{{ job.id }}" data-method="DELETE" data-confirm="Remove this job post?">Remove</button>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="4">None yet.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

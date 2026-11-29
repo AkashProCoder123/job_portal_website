@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf }}">
+  <title>{% block title %}Job Portal{% endblock %} · Job Portal</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="brand" href="/">Job<span>Portal</span></a>
+    <nav aria-label="Main">
+      <a href="/">Find jobs</a>
+      {% if user and user.role == "member" %}
+        <a href="/jobs/new">Post a job</a>
+        <a href="/dashboard">My posted jobs</a>
+        <a href="/my-applications">My applications</a>
+        <a href="/profile">Profile</a>
+      {% elif user %}
+        <a href="/admin">Admin panel</a>
+      {% endif %}
+      {% if user %}
+        <a href="/notifications">Notifications{% if unread %} <b class="count">{{ unread }}</b>{% endif %}</a>
+        <button type="button" class="linklike" data-api="/api/auth/logout" data-method="POST">Log out</button>
+      {% else %}
+        <a href="/login">Log in</a>
+        <a class="btn small" href="/register">Register</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div id="flash" role="status" aria-live="polite" hidden></div>
+  {% block content %}{% endblock %}
+</main>
+<footer class="wrap foot">Job Portal · CSE 3206 project</footer>
+</body>
+</html>

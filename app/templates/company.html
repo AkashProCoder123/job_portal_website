@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}Hiring profile{% endblock %}
+{% block content %}
+<section class="card medium">
+  <h1>Who is hiring?</h1>
+  <p class="muted">Applicants see this on your job posts. Use your company name, or your own name if you are hiring as a person.</p>
+  {% if company %}<p>Status: {{ badge(company.status) }}</p>{% endif %}
+  <form data-api="{{ '/api/companies/%d' % company.id if company else '/api/companies' }}" data-method="{{ 'PUT' if company else 'POST' }}"
+        data-success="Hiring profile saved." data-next="{{ next }}" method="post">
+    <label>Company or hiring name <input name="name" required minlength="2" maxlength="150" value="{{ company.name if company else '' }}"></label>
+    <label>Location <input name="location" required minlength="2" maxlength="100" value="{{ company.location if company else '' }}"></label>
+    <label>Website (optional) <input name="website" type="url" maxlength="255" placeholder="https://" value="{{ company.website if company else '' }}"></label>
+    <label>About (optional) <textarea name="description" rows="5" maxlength="5000">{{ company.description if company else '' }}</textarea></label>
+    <button class="btn" type="submit">Save</button>
+  </form>
+</section>
+{% endblock %}

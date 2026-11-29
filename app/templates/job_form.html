@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit job" if job else "Post a job" }}{% endblock %}
+{% block content %}
+<section class="card medium">
+  <h1>{{ "Edit job" if job else "Post a job" }}</h1>
+  <p class="muted">Posting as <strong>{{ user.company.name }}</strong> · <a href="/company">Change</a></p>
+  {% if user.company.status != "approved" %}
+    <p class="notice">Your hiring profile is {{ user.company.status }}. You can post after the administrator approves it.</p>
+  {% endif %}
+  <form data-api="{{ '/api/jobs/%d' % job.id if job else '/api/jobs' }}" data-method="{{ 'PUT' if job else 'POST' }}"
+        data-next="/dashboard" data-success="{{ 'Job saved.' if job else 'Draft saved. Press Publish to make it visible.' }}" method="post">
+    <label>Job title <input name="title" required minlength="3" maxlength="150" value="{{ job.title if job else '' }}"></label>
+    <label>Description <textarea name="description" rows="8" required minlength="20" maxlength="10000">{{ job.description if job else '' }}</textarea></label>
+    <label>Skills needed (separate with commas) <input name="skills" maxlength="1000" value="{{ job.skills if job else '' }}"></label>
+    <div class="two">
+      <label>Location <input name="location" required minlength="2" maxlength="100" value="{{ job.location if job else '' }}"></label>
+      <label>Job type
+        <select name="type">
+          {% for t in job_types %}<option value="{{ t }}" {% if job and job.type == t %}selected{% endif %}>{{ t.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Monthly salary in ৳ (0 = negotiable) <input name="salary" type="number" min="0" max="100000000" required data-int value="{{ job.salary if job else 0 }}"></label>
+      <label>Application deadline <input name="deadline" type="date" required value="{{ job.deadline.isoformat() if job else '' }}"></label>
+    </div>
+    <button class="btn" type="submit">{{ "Save changes" if job else "Save draft" }}</button>
+  </form>
+</section>
+{% endblock %}

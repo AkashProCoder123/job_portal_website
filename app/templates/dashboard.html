@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}My posted jobs{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>My posted jobs</h1>
+  <a class="btn" href="/jobs/new">Post a job</a>
+</div>
+{% for job in jobs %}
+<article class="card job">
+  <div>
+    <h3><a href="/jobs/{{ job.id }}">{{ job.title }}</a> {{ badge("removed" if job.is_hidden else job.status) }}</h3>
+    <p class="muted">{{ job.location }} · {{ job.salary|taka }} · Deadline {{ job.deadline|day }}</p>
+    <p><a href="/jobs/{{ job.id }}/applicants">{{ job.applications|length }} applicant{{ "" if job.applications|length == 1 else "s" }}</a></p>
+  </div>
+  <div class="actions">
+    {% if not job.is_hidden %}
+      <a class="btn ghost small" href="/jobs/{{ job.id }}/edit">Edit</a>
+      {% if job.status == "open" %}
+        <button class="btn danger small" data-api="/api/jobs/{{ job.id }}/status" data-method="PATCH" data-body='{"status":"closed"}' data-confirm="Close this job? People will no longer be able to apply.">Close</button>
+      {% else %}
+        <button class="btn small" data-api="/api/jobs/{{ job.id }}/status" data-method="PATCH" data-body='{"status":"open"}' data-success="The job is now visible.">{{ "Publish" if job.status == "draft" else "Reopen" }}</button>
+      {% endif %}
+    {% else %}
+      <span class="muted">Removed by the administrator</span>
+    {% endif %}
+  </div>
+</article>
+{% else %}
+  <p class="empty">You have not posted any jobs yet.</p>
+{% endfor %}
+{% endblock %}

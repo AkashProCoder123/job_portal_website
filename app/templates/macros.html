@@ -1,0 +1,17 @@
+{% macro badge(status) %}<span class="badge {{ status }}">{{ status|capitalize }}</span>{% endmacro %}
+
+{% macro job_card(job) %}
+<article class="card job">
+  <div>
+    <h3><a href="/jobs/{{ job.id }}">{{ job.title }}</a></h3>
+    <p class="muted">{{ job.company.name }} · {{ job.location }} · {{ job.type|job_type }}</p>
+    {% if job.skills %}
+    <p class="tags">{% for skill in job.skills.split(",") if skill.strip() %}<span>{{ skill.strip() }}</span>{% endfor %}</p>
+    {% endif %}
+  </div>
+  <div class="side">
+    <strong>{{ job.salary|taka }}</strong>
+    <span class="muted">Apply by {{ job.deadline|day }}</span>
+  </div>
+</article>
+{% endmacro %}
